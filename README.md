@@ -215,6 +215,7 @@ dotnet test OJS3_5.slnx
 * **Tests that change data** also need `OJS_ALLOW_WRITES=1`. Run those against a test journal only. See
   [Testing and Contributing](https://github.com/aldirafa/OJS3_5/wiki/Testing-and-Contributing).
 * **Documentation examples:** `pwsh tools/doc-check/check.ps1` compiles every one of them, in VB.NET, C# and F#.
+* **API checks:** the scripts in [`tools/api-check`](https://github.com/aldirafa/OJS3_5/tree/HEAD/tools/api-check) check the coverage and sample the JSON that OJS sends.
 
 ## Compatibility
 
