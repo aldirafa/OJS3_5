@@ -16,7 +16,7 @@
   <!-- NuGet package metadata -->
   <PropertyGroup>
     <PackageId>Ojs.Api.Client</PackageId>
-    <Version>0.1.0-preview</Version>
+    <Version>0.2.0</Version>
     <Authors>Aldi</Authors>
     <Description>A .NET client library (written in VB.NET) for the Open Journal Systems (OJS) 3.5 REST API: submissions, publications, issues, users, contexts, DOIs, statistics and more.</Description>
     <PackageTags>ojs;pkp;open-journal-systems;rest;api;client;vbnet</PackageTags>

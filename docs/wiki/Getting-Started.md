@@ -3,7 +3,7 @@
 ## Install
 
 ```
-dotnet add package Ojs.Api.Client --prerelease
+dotnet add package Ojs.Api.Client
 ```
 
 The package (`Ojs.Api.Client`) contains `OJS3_5.Library.dll`, whose types live in the `OJS3_5.Library` namespace. It targets **.NET 10** and has no dependencies outside the .NET base library.

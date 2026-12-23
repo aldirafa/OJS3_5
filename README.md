@@ -13,7 +13,7 @@ from C#, F# and PowerShell.
 ## Install
 
 ```
-dotnet add package Ojs.Api.Client --prerelease
+dotnet add package Ojs.Api.Client
 ```
 
 You need an API token from **User Profile > API Key** in OJS. The server must have `api_key_secret` set in the
