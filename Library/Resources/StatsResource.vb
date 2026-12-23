@@ -352,9 +352,12 @@ Namespace Resources
         ''' Console.WriteLine($"{stats.TocViews} TOC views, {stats.IssueGalleyViews} galley views")
         ''' </code>
         ''' </example>
-        Public Function GetAsync(issueId As Integer, Optional dateStart As DateOnly? = Nothing, Optional dateEnd As DateOnly? = Nothing,
-                                 Optional cancellationToken As CancellationToken = Nothing) As Task(Of IssueStats)
-            Return Http.GetAsync(Of IssueStats)($"stats/issues/{issueId}", Range(dateStart, dateEnd), cancellationToken)
+        Public Async Function GetAsync(issueId As Integer, Optional dateStart As DateOnly? = Nothing, Optional dateEnd As DateOnly? = Nothing,
+                                       Optional cancellationToken As CancellationToken = Nothing) As Task(Of IssueStats)
+            Dim stats = Await Http.GetAsync(Of IssueStats)($"stats/issues/{issueId}", Range(dateStart, dateEnd), cancellationToken).ConfigureAwait(False)
+            ' OJS sends the total in the list, but not for a single issue.
+            If stats IsNot Nothing AndAlso Not stats.TotalViews.HasValue Then stats.TotalViews = stats.TocViews + stats.IssueGalleyViews
+            Return stats
         End Function
 
         ''' <summary>Like <see cref="GetAsync"/>, as CSV.</summary>

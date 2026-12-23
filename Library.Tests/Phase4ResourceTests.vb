@@ -187,7 +187,7 @@ Public Class Phase4ResourceTests
     Public Async Function Stats_Contexts_Issues_Single() As Task
         Dim handler = New FakeHandler().
             RespondJson("{""total"": 7, ""context"": {""id"": 1, ""urlPath"": ""jpk""}}").
-            RespondJson("{""totalViews"": 3, ""tocViews"": 2, ""issueGalleyViews"": 1, ""issue"": {""id"": 4, ""identification"": ""Vol 1""}}").
+            RespondJson("{""tocViews"": 2, ""issueGalleyViews"": 1, ""issue"": {""id"": 4, ""identification"": ""Vol 1""}}").
             RespondJson("[]")
         Using ojs = TestClient.Create(handler)
             Dim c = Await ojs.Stats.Contexts.GetAsync(1, dateEnd:=New DateOnly(2026, 11, 7))
@@ -196,6 +196,7 @@ Public Class Phase4ResourceTests
 
             Dim i = Await ojs.Stats.Issues.GetAsync(4)
             Assert.AreEqual("Vol 1", i.Issue.Identification)
+            Assert.AreEqual(3, i.TotalViews, "OJS leaves the total out for a single issue.")
 
             Await ojs.Stats.Issues.GetTimelineAsync(4, TimelineResolution.Month, galleysOnly:=True)
             StringAssert.EndsWith(handler.Last.Uri.AbsoluteUri, "/stats/issues/4/timeline?timelineInterval=month&type=files")

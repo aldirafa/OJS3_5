@@ -10,6 +10,7 @@ for you; the rest are documented in the XML comments of the methods involved.
 |---|---|---|---|
 | `/issues`, `/submissions/{id}/files`, `/contributors`, `/stats/*` lists | an array | `{itemsMax, items}` | accepts both shapes |
 | `/stats/editorial/averages` | an array | an object | returns `Dictionary(Of String, Double)` |
+| `/stats/issues/{id}` | `totalViews` | no `totalViews` (the list does send it) | adds up `tocViews` and `issueGalleyViews` |
 | `/mailables` items | `id` | no `id`; identified by `emailTemplateKey` | `Mailable.EmailTemplateKey` is the ID to use |
 | `/invitations/{id}/getMailable` | a Mailable | `{"mailable": {...}}`, a Laravel mailable | returns `InvitationEmailPreview` |
 | `/invitations/add/{type}` | an invitation | `{"invitationId": n}` | returns the ID |
