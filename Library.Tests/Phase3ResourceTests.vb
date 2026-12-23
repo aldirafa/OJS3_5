@@ -83,6 +83,60 @@ Public Class Phase3ResourceTests
     End Function
 
     <TestMethod>
+    Public Async Function Contexts_RegistrationAgency_UsesJournalApi() As Task
+        Dim handler = New FakeHandler().
+            RespondJson("{""id"": 1, ""urlPath"": ""jpk""}").
+            RespondJson("{""registrationAgency"":""crossrefplugin"",""automaticDoiDeposit"":false,""depositorName"":""Lab"",""username"":null,""testMode"":true}").
+            RespondJson("{""registrationAgency"":null}").
+            RespondJson("[]")
+        Using ojs = TestClient.Create(handler)
+            Dim saved = Await ojs.Contexts.UpdateRegistrationAgencyAsync(1, New RegistrationAgencySettings With {
+                .RegistrationAgency = "crossrefplugin", .AutomaticDoiDeposit = False}.
+                SetOption("depositorName", "Lab").SetOption("username", Nothing).SetOption("testMode", True))
+            Assert.AreEqual("https://ojs.test/_/api/v1/contexts/1", handler.Requests(0).Uri.AbsoluteUri)
+            Assert.AreEqual(HttpMethod.Put, handler.Last.Method)
+            Assert.AreEqual("https://ojs.test/jpk/api/v1/contexts/1/registrationAgency", handler.Last.Uri.AbsoluteUri)
+            Assert.AreEqual("{""registrationAgency"":""crossrefplugin"",""automaticDoiDeposit"":false,""depositorName"":""Lab"",""username"":null,""testMode"":true}",
+                            handler.Last.Body)
+            Assert.AreEqual("crossrefplugin", saved.RegistrationAgency)
+            Assert.IsFalse(saved.AutomaticDoiDeposit.Value)
+            Assert.AreEqual("Lab", saved.GetString("depositorName"))
+            Assert.AreEqual("true", saved.GetString("testMode"))
+            Assert.IsNull(saved.GetString("username"))
+            Assert.IsNull(saved.GetString("missing"))
+
+            ' An empty string turns the agency off, and unset properties are not sent.
+            Dim off = Await ojs.Contexts.UpdateRegistrationAgencyAsync(1, New RegistrationAgencySettings With {.RegistrationAgency = ""})
+            Assert.AreEqual("{""registrationAgency"":""""}", handler.Last.Body)
+            Assert.IsNull(off.RegistrationAgency)
+
+            ' OJS answers [] when it recognises none of the properties.
+            Dim ignored = Await ojs.Contexts.UpdateRegistrationAgencyAsync(1, New RegistrationAgencySettings().SetOption("unknown", 1))
+            Assert.IsNull(ignored.RegistrationAgency)
+            Assert.IsNull(ignored.AutomaticDoiDeposit)
+        End Using
+    End Function
+
+    <TestMethod>
+    Public Async Function Contexts_RegistrationAgency_ReportsErrors() As Task
+        Dim handler = New FakeHandler().
+            RespondJson("{""id"": 1, ""urlPath"": ""jpk""}").
+            RespondJson("{""depositorName"":[""This field is required.""]}", HttpStatusCode.BadRequest).
+            RespondJson("{""error"":""You can not edit this journal.""}", HttpStatusCode.Forbidden).
+            RespondJson("{""error"":""Not found.""}", HttpStatusCode.NotFound)
+        Dim settings As New RegistrationAgencySettings With {.RegistrationAgency = "crossrefplugin"}
+        Using ojs = TestClient.Create(handler)
+            Dim invalid = Await Assert.ThrowsExactlyAsync(Of OjsValidationException)(Function() ojs.Contexts.UpdateRegistrationAgencyAsync(1, settings))
+            Assert.IsTrue(invalid.Errors.ContainsKey("depositorName"))
+            For Each expected In {HttpStatusCode.Forbidden, HttpStatusCode.NotFound}
+                Dim failed = Await Assert.ThrowsExactlyAsync(Of OjsApiException)(Function() ojs.Contexts.UpdateRegistrationAgencyAsync(1, settings))
+                Assert.AreEqual(expected, failed.StatusCode)
+            Next
+            Await Assert.ThrowsExactlyAsync(Of ArgumentNullException)(Function() ojs.Contexts.UpdateRegistrationAgencyAsync(1, Nothing))
+        End Using
+    End Function
+
+    <TestMethod>
     Public Async Function Site_UsesSiteWidePath_AndParses() As Task
         Dim handler = New FakeHandler().
             RespondJson("{""title"": {""en"": ""S""}, ""contactEmail"": {""en"": ""a@b.c""}, ""installedLocales"": [""en""], ""minPasswordLength"": 6, ""enableBulkEmails"": null, ""pageHeaderTitleImage"": {""en"": null}, ""sidebar"": null}").

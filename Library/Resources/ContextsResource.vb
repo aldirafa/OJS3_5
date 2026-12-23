@@ -11,8 +11,8 @@ Namespace Resources
     ''' <remarks>
     ''' Listing, reading, creating and deleting journals use the site-wide API (<c>/_/api/v1/contexts</c>), whatever
     ''' journal the client targets. OJS only accepts changes to a journal (settings and theme) through that journal's
-    ''' own API, so <see cref="UpdateAsync"/> and <see cref="UpdateThemeAsync"/> look up the journal's path first
-    ''' (once per journal) and send the change there. Creating and deleting journals requires a site administrator token.
+    ''' own API, so <see cref="UpdateAsync"/>, <see cref="UpdateThemeAsync"/> and
+    ''' <see cref="UpdateRegistrationAgencyAsync"/> look up the journal's path first (once per journal) and send the change there. Creating and deleting journals requires a site administrator token.
     ''' </remarks>
     ''' <example>
     ''' <code>
@@ -180,6 +180,35 @@ Namespace Resources
             ArgumentNullException.ThrowIfNull(theme)
             Dim target = Await JournalHttpAsync(contextId, cancellationToken).ConfigureAwait(False)
             Return Await target.PutAsync(Of ThemeOptions)($"contexts/{contextId}/theme", theme, cancellationToken).ConfigureAwait(False)
+        End Function
+
+        ''' <summary>Chooses a journal's DOI registration agency and changes the settings of the agency's plugin.</summary>
+        ''' <param name="contextId">The journal ID.</param>
+        ''' <param name="settings">
+        ''' The agency and its settings. Send all the settings the plugin requires each time; Crossref, for example, needs
+        ''' <c>depositorName</c> and <c>depositorEmail</c>.
+        ''' </param>
+        ''' <param name="cancellationToken">Cancels the request.</param>
+        ''' <returns>The settings that OJS accepted, including the plugin's password if you sent one.</returns>
+        ''' <remarks>
+        ''' OJS saves the agency before it checks the plugin's settings. After an <see cref="Errors.OjsValidationException"/>
+        ''' about those settings, the journal has already switched to the new agency.
+        ''' </remarks>
+        ''' <example>
+        ''' <code>
+        ''' Await ojs.Contexts.UpdateRegistrationAgencyAsync(1, New RegistrationAgencySettings With {.RegistrationAgency = "crossrefplugin"}.
+        '''     SetOption("depositorName", "Journal of Examples").
+        '''     SetOption("depositorEmail", "editor@example.com"))
+        '''
+        ''' ' Turn the agency off
+        ''' Await ojs.Contexts.UpdateRegistrationAgencyAsync(1, New RegistrationAgencySettings With {.RegistrationAgency = ""})
+        ''' </code>
+        ''' </example>
+        Public Async Function UpdateRegistrationAgencyAsync(contextId As Integer, settings As RegistrationAgencySettings,
+                                                            Optional cancellationToken As CancellationToken = Nothing) As Task(Of RegistrationAgencySettings)
+            ArgumentNullException.ThrowIfNull(settings)
+            Dim target = Await JournalHttpAsync(contextId, cancellationToken).ConfigureAwait(False)
+            Return Await target.PutAsync(Of RegistrationAgencySettings)($"contexts/{contextId}/registrationAgency", settings, cancellationToken).ConfigureAwait(False)
         End Function
 
     End Class

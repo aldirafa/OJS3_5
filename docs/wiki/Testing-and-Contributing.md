@@ -47,6 +47,7 @@ dotnet test --filter TestCategory=Live
 
 > **Run `LiveWrite` tests only against a test journal.** They create and delete announcements, institutions,
 > templates and invitations. They also enable DOIs and assign them, and accept review requests.
+> The registration agency test leaves a dummy depositor name and email in the Crossref plugin.
 > Set `[email] default = log` on that installation so no real emails go out.
 
 The test journal needs some data:
@@ -68,3 +69,5 @@ Please follow these conventions:
   note it on [OJS 3.5 Quirks](OJS-3.5-Quirks).
 * **Secrets.** Never commit API tokens or responses captured from real journals; they contain personal data. Build
   fixtures by hand.
+* **Wiki.** Edit the pages in `docs/wiki`, not on GitHub. Changes on `master` are copied to the wiki automatically, and
+  edits made on the wiki itself are overwritten.
