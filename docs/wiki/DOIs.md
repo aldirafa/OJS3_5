@@ -14,6 +14,34 @@ You can also turn DOIs on from code. The prefix has to be sent with the switch:
 Await ojs.Contexts.UpdateAsync(1, New ContextEdit With {.EnableDois = True, .DoiPrefix = "10.1234"})
 ```
 
+## Registration agency
+
+Choose the agency and change its plugin's settings in one call. The settings differ from plugin to plugin, so
+`RegistrationAgencySettings` keeps them in a dictionary. Crossref needs at least `depositorName` and `depositorEmail`:
+
+```vb
+Await ojs.Contexts.UpdateRegistrationAgencyAsync(1, New RegistrationAgencySettings With {
+    .RegistrationAgency = "crossrefplugin", .AutomaticDoiDeposit = False}.
+    SetOption("depositorName", "Journal of Examples").
+    SetOption("depositorEmail", "editor@example.com"))
+
+' An empty string turns the agency off
+Await ojs.Contexts.UpdateRegistrationAgencyAsync(1, New RegistrationAgencySettings With {.RegistrationAgency = ""})
+```
+
+```csharp
+await ojs.Contexts.UpdateRegistrationAgencyAsync(1, new RegistrationAgencySettings
+{
+    RegistrationAgency = "crossrefplugin", AutomaticDoiDeposit = false
+}.SetOption("depositorName", "Journal of Examples")
+ .SetOption("depositorEmail", "editor@example.com"));
+```
+
+* **Read the agency back** from `Context.RegistrationAgency`. The API has no way to read the plugin's own settings.
+* **Passwords:** the answer repeats every setting you sent, including the agency password. Do not log it.
+* **Validation errors:** the agency is saved before the plugin's settings are checked, so it has already changed when
+  you get an `OjsValidationException` about them.
+
 ## Bulk actions on articles and issues
 
 The bulk actions live under `ojs.Dois.Submissions` (they take submission IDs) and `ojs.Dois.Issues` (they take issue

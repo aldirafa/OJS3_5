@@ -1,4 +1,4 @@
-![OJS 3.5 for .NET: typed, async .NET calls for every public endpoint of the OJS 3.5 REST API. PHP-style JSON from OJS such as "stageId": "5" and "2026-06-01 10:00:00" becomes WorkflowStage.Production and a DateTime.](https://raw.githubusercontent.com/aldirafa/OJS3_5/master/assets/readme/hero.svg)
+![OJS 3.5 for .NET: typed, async .NET calls for every endpoint in the OJS 3.5 API specification except those with a path segment that starts with _. JSON from OJS such as "stageId": 5, "2026-06-01 10:00:00" and "2026-06-15" becomes WorkflowStage.Production, a DateTime and a DateOnly.](https://raw.githubusercontent.com/aldirafa/OJS3_5/master/assets/readme/hero.svg)
 
 [![NuGet](https://img.shields.io/nuget/vpre/Ojs.Api.Client?label=NuGet&color=1F4E79)](https://www.nuget.org/packages/Ojs.Api.Client) [![CI](https://github.com/aldirafa/OJS3_5/actions/workflows/ci.yml/badge.svg)](https://github.com/aldirafa/OJS3_5/actions/workflows/ci.yml) [![OJS 3.5](https://img.shields.io/badge/OJS-3.5-1C2430)](https://pkp.sfu.ca/software/ojs/) [![.NET 10](https://img.shields.io/badge/.NET-10-1F4E79)](https://dotnet.microsoft.com/) [![License: MIT](https://img.shields.io/badge/license-MIT-C2410C)](https://github.com/aldirafa/OJS3_5/blob/HEAD/LICENSE.txt)
 
@@ -84,7 +84,8 @@ Two settings depend on the installation:
 
 The OJS backend is PHP, and its JSON shows it:
 
-* numbers and booleans arrive as strings, dates as `"Y-m-d H:i:s"`;
+* dates arrive as `"Y-m-d H:i:s"`, `"Y-m-d"`, ISO 8601 or an empty string, depending on the endpoint;
+* the totals in usage timelines can arrive as strings (`"value": "10"`);
 * `[]` stands in for an empty object;
 * several responses differ from the OpenAPI document.
 
@@ -187,7 +188,7 @@ Next
 | `Submissions`, `Publications`, `Contributors`, `SubmissionFiles`, `Decisions`, `ReviewerSuggestions` | the editorial workflow |
 | `Issues`, `Sections` | journal structure |
 | `Users`, `Invitations` | accounts, roles and reviewers |
-| `Contexts`, `Site` | journals, site settings and themes |
+| `Contexts`, `Site` | journals, site settings, themes and the DOI registration agency |
 | `Announcements`, `Institutions` | news, and institutions for statistics |
 | `EmailTemplates`, `Mailables`, `Emails` | emails |
 | `Dois`, `Reviews`, `Orcid` | DOIs, review exports and ORCID |

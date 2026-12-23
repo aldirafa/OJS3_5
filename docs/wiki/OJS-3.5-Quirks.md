@@ -27,8 +27,9 @@ for you; the rest are documented in the XML comments of the methods involved.
 |---|---|---|
 | `POST /institutions` | `ipRanges` as **newline-separated text** (an array causes a 500 error) | `InstitutionEdit.IpRanges` is a list and is joined for you |
 | `POST /invitations/add/{type}`, `PUT .../populate`, `.../refine` | the data wrapped in `{"invitationData": ...}` | wraps it for you |
-| `PUT /contexts/{id}`, `PUT /contexts/{id}/theme` | sent through the **journal's** API; the site-wide API answers 403 | `ContextsResource` looks up the journal's path |
+| `PUT /contexts/{id}`, `PUT /contexts/{id}/theme`, `PUT /contexts/{id}/registrationAgency` | sent through the **journal's** API; the site-wide API answers 403 | `ContextsResource` looks up the journal's path |
 | `PUT /contexts/{id}` with `enableDois: true` | `doiPrefix` in the same request | documented |
+| `PUT /contexts/{id}/registrationAgency` | `registrationAgency` and `automaticDoiDeposit`; the documented names `enabledRegistrationAgency` and `automaticDeposit` get a 200 answer but save nothing | `RegistrationAgencySettings` uses the names that work |
 
 ## Permissions
 
@@ -50,13 +51,17 @@ for you; the rest are documented in the XML comments of the methods involved.
 * **Validation errors come in two shapes.** Most endpoints answer `400` with `{"field": ["message"]}`. Invitations
   answer `422` with `{"errors": {"field": ["message"]}}`. Both become `OjsValidationException`.
 
+* **A 400 can still change something.** `PUT /contexts/{id}/registrationAgency` saves the agency before it checks the
+  plugin's settings. If those are invalid you get `OjsValidationException`, but the journal has already switched.
+
 ## PHP JSON in general
 
 The library reads all of these without complaint:
 
-* dates as `"Y-m-d H:i:s"` or `"Y-m-d"`;
+* dates as `"Y-m-d H:i:s"`, `"Y-m-d"` or ISO 8601 (`"2026-06-01T10:00:00.000000Z"`, in announcements);
 * `""` and `"0000-00-00"` for "no date";
-* numbers and booleans sent as strings;
+* numbers and booleans sent as strings. On OJS 3.5.0-7 with MariaDB we saw this only for the `value` of usage
+  timelines (`"value": "10"`, but `0` on days without views); `id`, `stageId` and `status` were always numbers;
 * booleans sent as `0` and `1`;
 * `[]` for an empty object;
 * lists sent as objects with numeric keys (e.g. `enabledDoiTypes: {"0": "publication", "2": "issue"}`);

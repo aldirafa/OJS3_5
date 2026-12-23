@@ -3,14 +3,15 @@
 A .NET library for the [Open Journal Systems](https://pkp.sfu.ca/software/ojs/) **3.5** REST API. It is written in
 VB.NET and works from any .NET language: VB.NET, C#, F#, PowerShell and others.
 
-It covers every public endpoint of the OJS 3.5 API:
+It covers every endpoint in the OJS 3.5 API specification except those with a path segment that starts with `_` (seven
+operations, such as `/_submissions`, that serve the OJS user interface):
 
 * the editorial workflow: submissions, publications, contributors, files, decisions, reviews;
 * journal content and configuration: issues, sections, users, journals, site settings, themes, announcements, email templates;
 * integrations: DOIs, ORCID, statistics.
 
-It also smooths over the quirks of the PHP backend, for example dates such as `"2026-01-31 10:00:00"`, numbers sent as
-strings, and `[]` sent for an empty object.
+It also smooths over the quirks of the PHP backend, for example dates in several formats (`"2026-01-31 10:00:00"`,
+`"2026-01-31"`), usage totals sent as strings, and `[]` sent for an empty object.
 
 ```vb
 Imports OJS3_5.Library

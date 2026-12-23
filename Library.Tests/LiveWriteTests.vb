@@ -139,4 +139,47 @@ Public Class LiveWriteTests
         End Using
     End Function
 
+    ''' <summary>
+    ''' Sets up Crossref with dummy contact details, then restores the agency. No credentials are sent and automatic
+    ''' deposit stays off. The API cannot read a plugin's settings back, so the dummy depositor name and email remain in
+    ''' the plugin; for that reason the test skips journals that already have an agency.
+    ''' </summary>
+    <TestMethod>
+    Public Async Function Context_RegistrationAgency_SetAndRestore() As Task
+        Using ojs = CreateWriteClient()
+            Dim journalPath = ojs.Options.JournalPath
+            Dim journalId = (Await ojs.Contexts.ListAllAsync()).Single(Function(c) c.UrlPath = journalPath).Id.Value
+            Dim before = Await ojs.Contexts.GetAsync(journalId)
+            If Not String.IsNullOrEmpty(before.RegistrationAgency) Then Assert.Inconclusive($"The journal already uses {before.RegistrationAgency}.")
+            If before.AutomaticDoiDeposit.GetValueOrDefault() Then Assert.Inconclusive("Automatic deposit is on.")
+
+            Try
+                Dim saved As RegistrationAgencySettings = Nothing
+                Try
+                    saved = Await ojs.Contexts.UpdateRegistrationAgencyAsync(journalId, New RegistrationAgencySettings With {
+                        .RegistrationAgency = "crossrefplugin", .AutomaticDoiDeposit = False}.
+                        SetOption("depositorName", "Library test").SetOption("depositorEmail", "library-test@example.com"))
+                Catch ex As OjsApiException When TypeOf ex IsNot OjsValidationException AndAlso ex.StatusCode = Net.HttpStatusCode.BadRequest
+                    Assert.Inconclusive($"The Crossref plugin is not available: {ex.ErrorMessage}")
+                End Try
+                Assert.AreEqual("crossrefplugin", saved.RegistrationAgency)
+                Assert.IsFalse(saved.AutomaticDoiDeposit.Value)
+                Assert.AreEqual("Library test", saved.GetString("depositorName"))
+                Assert.AreEqual("crossrefplugin", (Await ojs.Contexts.GetAsync(journalId)).RegistrationAgency, "OJS should have stored the agency.")
+
+                Dim invalid = Await Assert.ThrowsExactlyAsync(Of OjsValidationException)(
+                    Function() ojs.Contexts.UpdateRegistrationAgencyAsync(journalId, New RegistrationAgencySettings With {.RegistrationAgency = "crossrefplugin"}))
+                Assert.IsTrue(invalid.Errors.ContainsKey("depositorEmail"))
+            Finally
+                ojs.Contexts.UpdateRegistrationAgencyAsync(journalId, New RegistrationAgencySettings With {
+                    .RegistrationAgency = "", .AutomaticDoiDeposit = False}).GetAwaiter().GetResult()
+            End Try
+
+            Dim after = Await ojs.Contexts.GetAsync(journalId)
+            Assert.IsTrue(String.IsNullOrEmpty(after.RegistrationAgency))
+            Assert.IsFalse(after.AutomaticDoiDeposit.GetValueOrDefault())
+            CollectionAssert.AreEquivalent(before.EnabledDoiTypes, after.EnabledDoiTypes)
+        End Using
+    End Function
+
 End Class

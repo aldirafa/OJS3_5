@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470" role="img" aria-labelledby="title desc">
   <title id="title">OJS 3.5 for .NET</title>
-  <desc id="desc">A .NET client for the Open Journal Systems 3.5 REST API. On the right, raw PHP-style JSON sent by OJS (string numbers, a MySQL date, an empty array for an empty object) is turned into typed .NET values: WorkflowStage.Production, SubmissionStatus.Published, a DateTime and an empty dictionary.</desc>
+  <desc id="desc">A .NET client for the Open Journal Systems 3.5 REST API. On the right, JSON sent by OJS (a stage number, a status number, a date with a time and a date without one) is turned into typed .NET values: WorkflowStage.Production, SubmissionStatus.Published, a DateTime and a DateOnly.</desc>
 
   <!-- paper -->
   <rect width="1200" height="470" rx="24" fill="#FBF8F2"/>
@@ -15,11 +15,12 @@
 
     <text x="-3" y="200" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="700" fill="#1C2430">OJS 3.5 <tspan fill="#1F4E79">for .NET</tspan></text>
 
-    <text font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" fill="#2E3742">
-      <tspan x="0" y="256">Typed, async .NET calls for every public</tspan>
-      <tspan x="0" y="290">endpoint of the OJS 3.5 REST API.</tspan>
+    <text font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="23" fill="#2E3742">
+      <tspan x="0" y="244">Typed, async .NET calls for every endpoint in</tspan>
+      <tspan x="0" y="274">the OJS 3.5 API specification except those with</tspan>
+      <tspan x="0" y="304">a path segment that starts with _.</tspan>
     </text>
-    <text x="0" y="334" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#6B7280">Tested against live OJS 3.5 journals.</text>
+    <text x="0" y="342" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" font-style="italic" fill="#6B7280">Tested against live OJS 3.5 journals.</text>
 
     <!-- metadata line, like a journal issue line -->
     <rect x="0" y="370" width="540" height="1" fill="#D9D3C7"/>
@@ -33,11 +34,11 @@
     <!-- what OJS sends -->
     <text x="0" y="22" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" letter-spacing="2" fill="#6B7280">OJS SENDS</text>
     <rect x="0" y="34" width="460" height="148" rx="12" fill="#FFFFFF" stroke="#D9D3C7"/>
-    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19">
-      <text x="22" y="70"><tspan fill="#1F4E79">"stageId"</tspan><tspan fill="#1C2430">: </tspan><tspan fill="#C2410C">"5"</tspan><tspan fill="#1C2430">,</tspan></text>
-      <text x="22" y="100"><tspan fill="#1F4E79">"status"</tspan><tspan fill="#1C2430">: </tspan><tspan fill="#C2410C">"3"</tspan><tspan fill="#1C2430">,</tspan></text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">
+      <text x="22" y="70"><tspan fill="#1F4E79">"stageId"</tspan><tspan fill="#1C2430">: </tspan><tspan fill="#C2410C">5</tspan><tspan fill="#1C2430">,</tspan></text>
+      <text x="22" y="100"><tspan fill="#1F4E79">"status"</tspan><tspan fill="#1C2430">: </tspan><tspan fill="#C2410C">3</tspan><tspan fill="#1C2430">,</tspan></text>
       <text x="22" y="130"><tspan fill="#1F4E79">"dateSubmitted"</tspan><tspan fill="#1C2430">: </tspan><tspan fill="#C2410C">"2026-06-01 10:00:00"</tspan><tspan fill="#1C2430">,</tspan></text>
-      <text x="22" y="160"><tspan fill="#1F4E79">"metadataLocales"</tspan><tspan fill="#1C2430">: </tspan><tspan fill="#C2410C">[]</tspan></text>
+      <text x="22" y="160"><tspan fill="#1F4E79">"datePublished"</tspan><tspan fill="#1C2430">: </tspan><tspan fill="#C2410C">"2026-06-15"</tspan></text>
     </g>
 
     <!-- arrow -->
@@ -47,12 +48,12 @@
     <!-- what you get: properties, arrows and values each in their own column -->
     <text x="0" y="250" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" letter-spacing="2" fill="#6B7280">YOU GET</text>
     <rect x="0" y="262" width="460" height="148" rx="12" fill="#1C2430"/>
-    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="19">
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="18">
       <g fill="#E8E4DA">
         <text x="22" y="298">s.StageId</text>
         <text x="22" y="328">s.Status</text>
         <text x="22" y="358">s.DateSubmitted</text>
-        <text x="22" y="388">s.MetadataLocales</text>
+        <text x="22" y="388">pub.DatePublished</text>
       </g>
       <g fill="#8A93A0">
         <text x="236" y="298">→</text>
@@ -63,7 +64,7 @@
       <text x="266" y="298" fill="#9CC3E6">Production</text>
       <text x="266" y="328" fill="#9CC3E6">Published</text>
       <text x="266" y="358" fill="#F0B66B">DateTime</text>
-      <text x="266" y="388" fill="#F0B66B">{ } (empty)</text>
+      <text x="266" y="388" fill="#F0B66B">DateOnly</text>
     </g>
   </g>
 </svg>
