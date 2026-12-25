@@ -51,7 +51,7 @@ jobs:
         id: nuget
         uses: NuGet/login@v1
         with:
-          user: ${{ vars.NUGET_USER || 'aldirafa' }}
+          user: oichidan # the nuget.org profile that owns the policy
 
       - name: Push to nuget.org
         run: >-
